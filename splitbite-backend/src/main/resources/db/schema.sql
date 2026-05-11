@@ -1,0 +1,83 @@
+CREATE DATABASE IF NOT EXISTS splitbite_db DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE splitbite_db;
+
+CREATE TABLE IF NOT EXISTS `user` (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  username VARCHAR(64) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  nickname VARCHAR(64) NOT NULL,
+  role VARCHAR(32) NOT NULL DEFAULT 'USER',
+  enabled TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS order_record (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  user_id BIGINT NOT NULL,
+  store_name VARCHAR(128) DEFAULT '',
+  raw_image_url VARCHAR(255) DEFAULT '',
+  ocr_text TEXT,
+  total_food_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  discount_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  delivery_fee DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  package_fee DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  actual_pay_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  status VARCHAR(32) NOT NULL DEFAULT 'CREATED',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_order_user_id (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS order_item (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  order_id BIGINT NOT NULL,
+  item_name VARCHAR(128) NOT NULL,
+  unit_price DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  quantity INT NOT NULL DEFAULT 1,
+  item_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  INDEX idx_item_order_id (order_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS participant (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  order_id BIGINT NOT NULL,
+  name VARCHAR(64) NOT NULL,
+  INDEX idx_participant_order_id (order_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS item_assignment (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  order_id BIGINT NOT NULL,
+  item_id BIGINT NOT NULL,
+  participant_id BIGINT NOT NULL,
+  assigned_quantity DECIMAL(10,2) NOT NULL DEFAULT 1.00,
+  assigned_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  INDEX idx_assignment_order_id (order_id),
+  INDEX idx_assignment_item_id (item_id),
+  INDEX idx_assignment_participant_id (participant_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS bill_result (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  order_id BIGINT NOT NULL,
+  participant_id BIGINT NOT NULL,
+  food_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  discount_share DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  delivery_share DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  package_share DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  payable_amount DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  copy_text VARCHAR(500) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_bill_order_id (order_id),
+  INDEX idx_bill_participant_id (participant_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS ocr_task (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  order_id BIGINT NOT NULL,
+  task_status VARCHAR(32) NOT NULL DEFAULT 'PENDING',
+  error_message VARCHAR(500) DEFAULT '',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_ocr_task_order_id (order_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

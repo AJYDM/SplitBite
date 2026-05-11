@@ -1,0 +1,14 @@
+.idea/
+.tools/
+.playwright-cli/
+test-order.png
+
+splitbite-backend/target/
+splitbite-backend/uploads/
+
+splitbite-frontend/node_modules/
+splitbite-frontend/dist/
+splitbite-frontend/tsconfig.tsbuildinfo
+
+.env
+*.log

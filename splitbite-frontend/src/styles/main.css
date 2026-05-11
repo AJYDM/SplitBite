@@ -1,0 +1,70 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  color: #243042;
+  background: #f5f7fb;
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+}
+
+.app-shell {
+  min-height: 100vh;
+}
+
+.topbar {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  background: #ffffff;
+  border-bottom: 1px solid #e7eaf0;
+}
+
+.brand {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1f2a37;
+}
+
+.page {
+  width: min(1180px, calc(100vw - 40px));
+  margin: 24px auto;
+}
+
+.section {
+  background: #ffffff;
+  border: 1px solid #e8ecf3;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.section + .section {
+  margin-top: 16px;
+}
+
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.muted {
+  color: #687385;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.money {
+  font-weight: 700;
+  color: #0f766e;
+}
